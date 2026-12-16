@@ -93,7 +93,7 @@
     g.fillRect(0, h - 160, w, 66);
     // The flavour on the stripe, front and back; the back copies at 0 and w meet across the seam
     for (const x of [0, 0.5, 1]) text(g, 'STRAWBERRY LYCHEE · 1 KG', w * x, h - 126, '800 34px Montserrat', css('--crimson'), '6px');
-    text(g, 'REAL SAIYAN WELLNESS', w / 2, 112, '800 30px Montserrat', undefined, '10px');
+    text(g, 'REAL SAIYEN WELLNESS', w / 2, 112, '800 30px Montserrat', undefined, '10px');
     text(g, 'RSW', w / 2 + 10, 300, '900 215px Archivo', css('--coal')); // manga drop shadow
     text(g, 'RSW', w / 2, 290, '900 215px Archivo');
     text(g, 'PROJUZZ PROTEIN', w / 2, 470, '800 56px Montserrat', undefined, '8px');

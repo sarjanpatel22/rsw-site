@@ -20,13 +20,11 @@ function setMode(mode, origin) {
     syncToggle();
     orderSections();
     dressFlavours();
-    // Clean's banner plays its entrance for the newcomer; Manga always starts at the top, with its intro
+    // Both start at their top (their sections come in a different order), with their hero's entrance
+    if (lenis) lenis.scrollTo(0, { immediate: true });
+    else scrollTo({ top: 0, behavior: 'instant' });
     if (mode === 'clean') show(current, false);
-    if (mode === 'manga') {
-      if (lenis) lenis.scrollTo(0, { immediate: true });
-      else scrollTo({ top: 0, behavior: 'instant' });
-      replay('intro');
-    }
+    else replay('intro');
     if (!reduceMotion) onScroll(); // the other mode's hero has a different scroll track
   };
   if (reduceMotion || !document.startViewTransition || !origin) return apply();
@@ -206,6 +204,7 @@ const chip = (label) => `<button type="button">${label}</button>`;
 
 function offer(buttons) {
   chatPicks.innerHTML = buttons.join('');
+  chatLog.scrollTop = chatLog.scrollHeight; // they took room from the log, so the last message slid under them
   if (refocus) chatPicks.firstElementChild.focus();
   refocus = false;
 }
@@ -248,8 +247,8 @@ function plan() {
   const tub = pick.tile.querySelector('img').cloneNode();
   tub.style.cssText = pick.tile.style.cssText;
   card.querySelector('.chat-pick').prepend(tub);
-  chatLog.scrollTop = ready.offsetTop - 16; // read the plan from its top
   offer(finished.map(chip));
+  chatLog.scrollTop = ready.offsetTop - 16; // read the plan from its top
 }
 
 function hear(text) {
@@ -299,9 +298,12 @@ chatLog.addEventListener('click', (e) => {
   chat.hidePopover?.();
   chat.classList.remove('is-open');
 });
-// With a mouse and keyboard you can type straight away; touch screens keep their keyboard down until asked
+// The first question came while the chat was closed, when its log couldn't scroll to it. With a mouse and
+// keyboard you can type straight away; touch screens keep their keyboard down until asked.
 chat.addEventListener('toggle', (e) => {
-  if (e.newState === 'open' && !matchMedia('(pointer: coarse)').matches) chatInput.focus();
+  if (e.newState !== 'open') return;
+  if (step < questions.length) chatLog.scrollTop = chatLog.scrollHeight;
+  if (!matchMedia('(pointer: coarse)').matches) chatInput.focus();
 });
 // The launcher keeps out of the way: off the hero (the first impression), the flavours (their tiles and
 // buttons run to the corner) and the footer (it has the contact links). They count until only the top
@@ -412,7 +414,7 @@ const slices = rewards.map(([big, small, , , , rare], i) => {
 for (const a of [0, 120, 240]) draw('path', { d: slice(38, 54, a - 25, a + 25), class: 'p-grip' }, plate);
 draw('path', { id: 'plate-ring', d: 'M0 -58.5A58.5 58.5 0 1 1 0 58.5A58.5 58.5 0 1 1 0 -58.5', fill: 'none' }, plate);
 draw('textPath', { href: '#plate-ring', textLength: (Math.PI * 117 - 6).toFixed(1), lengthAdjust: 'spacing' },
-  draw('text', { class: 'p-emboss' }, plate)).textContent = 'REAL SAIYAN WELLNESS · 20 KG · TAP INTO YOUR FINAL FORM · 20 KG ·';
+  draw('text', { class: 'p-emboss' }, plate)).textContent = 'REAL SAIYEN WELLNESS · 20 KG · TAP INTO YOUR FINAL FORM · 20 KG ·';
 draw('circle', { r: 31, class: 'p-hub' }, plate);
 
 let turned = 0; // the plate's turn in degrees, clockwise
@@ -693,7 +695,14 @@ new IntersectionObserver(([e], io) => {
   io.disconnect();
   paint(flavours[pickedFlavour()]);
 }, { rootMargin: '150% 0px' }).observe(clash);
-// Upright phones: the music switch makes way while the tiles' names are under it
+// Small screens (styles.css): the music switch makes way while the tiles' names are under it, and for the
+// words on the way down the page; scrolling up brings it back
+let lastY = scrollY;
+addEventListener('scroll', () => {
+  if (Math.abs(scrollY - lastY) < 8) return;
+  soundToggle.classList.toggle('is-aside', scrollY > lastY && scrollY > innerHeight * 0.3);
+  lastY = scrollY;
+}, { passive: true });
 new IntersectionObserver(([e]) => soundToggle.classList.toggle('is-over', e.isIntersecting), { rootMargin: '-85% 0px 0px' })
   .observe(clash.querySelector('.picker'));
 
@@ -719,7 +728,7 @@ function restart(els) {
   });
 }
 
-// The Saiyan animation plays again. 'intro': the text slams back in and hero.js drops the tub
+// The Saiyen animation plays again. 'intro': the text slams back in and hero.js drops the tub
 // with its thud. 'final': the flash, shout and title burst again and hero.js sends a shockwave.
 function replay(part) {
   if (part === 'intro') charged = false;

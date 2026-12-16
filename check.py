@@ -638,10 +638,15 @@ try:
     now_on_stage(flavours[(before + 1) % 9], "a pinch, which leaves things as they are,")
     # The music switch makes way for the tiles' names, and only for them
     if js("return Boolean(document.querySelector('.music'))"):
+        switch = driver.find_element(By.CSS_SELECTOR, ".sound-toggle")  # the page has reloaded since the last one
         for block, shown in (("end", False), ("start", True)):
             js("document.querySelector(arguments[1]).scrollIntoView({block: arguments[0], behavior: 'instant'})", block, ".picker" if block == "end" else "#lab")
             time.sleep(0.5)
             assert switch.is_displayed() == shown, f"the music switch should be {'back' if shown else 'out of the way'} with the {'title' if shown else 'tiles'} in view"
+        for y, shown in (("document.querySelector('#story').getBoundingClientRect().top + scrollY", False), ("scrollY - 200", True)):
+            jump(js(f"return {y}"))
+            time.sleep(0.3)
+            assert switch.is_displayed() == shown, f"on a phone, scrolling {'up should bring the music switch back' if shown else 'down should take the music switch off the words'}"
     # A pick just before switching mode: the stage follows the ticked tile, which stays in sight in its row
     for _ in range(2):
         js("document.querySelector('[value=blueberry-lemonade]').click(); document.querySelector('.mode-switch').click()")
@@ -672,6 +677,7 @@ try:
                   const p = box(a), q = box(b), x = Math.min(p.right, q.right) - Math.max(p.left, q.left), y = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
                   if (x > p.width * 0.08 && y > p.height * 0.08) off.push(`${a.className} over ${b.textContent.trim()} by ${x | 0}x${y | 0}px`);
                 }
+                for (const a of on.querySelectorAll('.bit')) { const p = box(a); if (p.height && p.top < on.getBoundingClientRect().top - p.height * 0.12) off.push(`fruit cut off by the top: ${a.src.split('/').pop()}`); }
                 for (const b of words) { const q = box(b); if (q.left < 0 || q.right > document.documentElement.clientWidth) off.push(`${b.textContent.trim()} runs off the screen`); }
                 return off""", name)
             assert not over, f"{name} at {w}x{h}: {over}"
@@ -795,11 +801,16 @@ try:
     chat_open = lambda: js("return document.querySelector('#chat').matches(':popover-open')")
     picks = lambda: js("return [...document.querySelectorAll('.chat-picks button')].map((b) => b.textContent)")
     said = lambda: driver.find_elements(By.CSS_SELECTOR, ".from-sensei:not(.is-typing)")[-1].text
+    in_sight = lambda: js("""const log = document.querySelector('.chat-log').getBoundingClientRect(),
+        last = [...document.querySelectorAll('.from-sensei:not(.is-typing)')].at(-1).getBoundingClientRect();
+        return last.top >= log.top - 1 && last.bottom <= log.bottom + 1""")
     assert chat_open(), "the launcher should open the chat"
+    assert in_sight(), "the first question should be in sight when the chat opens"
     assert js("return document.activeElement.name") == "q", "with a mouse, the chat should be ready to type in"
     assert picks() == ["Build muscle", "Lose weight"], f"Sensei should start with the goal, offering {picks()}"
     driver.find_element(By.CSS_SELECTOR, ".chat-picks button").click()
     time.sleep(1)
+    assert said() == "What do you eat?" and in_sight(), "the next question should be in sight above its choices"
     box = driver.find_element(By.CSS_SELECTOR, ".chat-form input")
     box.send_keys("I don't eat meat", Keys.ENTER)
     time.sleep(1)

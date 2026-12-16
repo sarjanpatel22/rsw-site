@@ -1,5 +1,5 @@
 /*
-  RSW — Real Saiyan Wellness
+  RSW — Real Saiyen Wellness
 
   Clean mode is the default. [data-mode="manga"] on <html> swaps the colour
   tokens and switches on the comic effects.
@@ -393,12 +393,14 @@ h3 {
   gap: 2rem;
   padding: 0.9rem var(--gutter);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(12px); /* iPhones before iOS 18 */
   backdrop-filter: blur(12px);
 }
 
 /* Manga keeps the bar solid: a blurred one would re-blur the power-up on every frame */
 [data-mode="manga"] .nav {
   background: var(--bg);
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
@@ -573,6 +575,13 @@ h3 {
     font-stretch: 125%;
     text-transform: uppercase;
   }
+
+  /* Held sideways, one column would run off the bottom */
+  @media (max-height: 32rem) {
+    .nav-links:is(:popover-open, .is-open) {
+      grid-template-columns: auto auto;
+    }
+  }
 }
 
 /* The smallest phones (a folding phone's outer screen is about 280px): a tighter bar */
@@ -672,7 +681,7 @@ h3 {
   z-index: 1;
 }
 
-/* The headline is sized to its column (about 9.5 em wide for "REAL SAIYAN.") */
+/* The headline is sized to its column (about 9.5 em wide for "REAL SAIYEN.") */
 .slide-copy {
   container-type: inline-size;
   display: grid;
@@ -1079,7 +1088,7 @@ h3 {
   --n: 3;
 }
 
-/* Sized so "REAL SAIYAN." stays clear of the tub on the right */
+/* Sized so "REAL SAIYEN." stays clear of the tub on the right */
 .hero-stage .display {
   color: var(--ink);
   font-size: clamp(2.25rem, 5.5vw, 6.5rem);
@@ -1102,10 +1111,15 @@ h3 {
 
   .hero-copy {
     gap: 0.75rem;
+    padding-left: calc(4.75rem - var(--gutter)); /* starts clear of the music switch, as Clean's does */
   }
 
   .hero-copy .lede {
     font-size: 1rem;
+  }
+
+  .slider {
+    --bx: max(4.75rem, 5vw);
   }
 }
 
@@ -1215,7 +1229,7 @@ h3 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 6rem var(--gutter) 2.5rem;
+  padding: clamp(5rem, 13svh, 6rem) var(--gutter) 2.5rem;
   text-align: center;
   opacity: 0;
   visibility: hidden;
@@ -1243,16 +1257,17 @@ h3 {
   margin-top: auto;
 }
 
-/* An ink outline keeps the title readable over the flames */
+/* An ink outline keeps the title readable over the flames. Sized by the screen's height too, so it ends
+   above the tub. */
 .final .display {
-  font-size: clamp(2.5rem, 8vw, 7rem);
+  font-size: clamp(2.5rem, min(8vw, 9svh), 7rem);
   -webkit-text-stroke: 0.05em var(--coal);
   paint-order: stroke fill;
 }
 
 .shout {
   color: var(--flare);
-  font: 800 clamp(2rem, 5vw, 4rem) / 1.1 var(--sfx);
+  font: 800 clamp(2rem, min(5vw, 5.5svh), 4rem) / 1.1 var(--sfx);
   font-stretch: 125%;
   rotate: -4deg;
   -webkit-text-stroke: 2px var(--coal);
@@ -2085,8 +2100,8 @@ html.world-open {
    pour in, the tub and the fruit burst out of the middle, and the name lands.
    ========================================================================== */
 
-/* Clean: the shop follows the banner closely, under a shop-sized title */
-[data-mode="clean"] #lab {
+/* Close under its title, so the Shop link shows the stage too. Clean's title is shop-sized. */
+#lab {
   padding-top: clamp(3rem, 5vw, 4.5rem);
 }
 
@@ -2120,13 +2135,16 @@ html.world-open {
   grid-template-columns: 1fr 1fr;
   align-content: end;
   column-gap: 30%; /* the tub's */
-  height: clamp(21rem, calc(100svh - 5rem - var(--promo) - var(--strip)), 48rem);
+  --stage: clamp(21rem, calc(100svh - 5rem - var(--promo) - var(--strip)), 48rem);
+  height: var(--stage);
   padding: 0 var(--gutter) var(--foot);
 
-  /* The name: --w is its widest word in ems, --rows its lines. --words is how high it all reaches. */
+  /* The name: --w is its widest word in ems, --rows its lines, --under the small type below it. --words is
+     how high it all reaches: 70% of the stage at most, which leaves the fruit its room. */
   --foot: clamp(1rem, 3.5svh, 2rem);
-  --size: clamp(2.25rem, min(calc((100vw - 2 * var(--gutter)) * 0.325 / var(--w)), 25svh), 11.5rem);
-  --words: calc(var(--foot) + 6.2rem + var(--size) * 0.86 * var(--rows, 1));
+  --under: 6.2rem;
+  --size: clamp(2.25rem, min((100vw - 2 * var(--gutter)) * 0.325 / var(--w), (var(--stage) * 0.7 - var(--foot) - var(--under)) / (0.86 * var(--rows, 1))), 11.5rem);
+  --words: calc(var(--foot) + var(--under) + var(--size) * 0.86 * var(--rows, 1));
 }
 
 /* The last flavour stays until the new one's halves have covered it */
@@ -2337,12 +2355,13 @@ html.world-open {
 }
 
 /* Fruit, the left flavour's on the left: --x and --y from where the juices meet, --s across, --r turned.
-   It never hangs lower than the top of the name. */
+   It keeps between the stage's top edge and the name, and shrinks to fit there. */
 .bit {
-  top: min(calc(var(--hit) + var(--y)), calc(100cqh - var(--words) - var(--s) * 0.5));
-  width: var(--s);
-  height: var(--s);
-  margin: calc(var(--s) / -2);
+  --fit: min(var(--s), (100cqh - var(--words)) * 0.94);
+  top: clamp(var(--fit) * 0.53, var(--hit) + var(--y), 100cqh - var(--words) - var(--fit) * 0.5);
+  width: var(--fit);
+  height: var(--fit);
+  margin: calc(var(--fit) / -2);
   object-fit: contain;
   translate: calc(var(--x) + var(--mx, 0) * 16px) calc(var(--my, 0) * 10px);
   rotate: var(--r);
@@ -2676,7 +2695,7 @@ html.world-open {
 /* Narrow ones: the type wraps more, so the fruit keeps higher */
 @media (max-width: 56.25rem) and (min-aspect-ratio: 1/1) {
   .flavour {
-    --words: calc(var(--foot) + 9.1rem + var(--size) * 0.86 * var(--rows, 1));
+    --under: 9.1rem;
   }
 }
 
@@ -2697,7 +2716,7 @@ html.world-open {
     --words: 0rem; /* under the crash here, not in front of it */
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     align-content: stretch;
-    height: clamp(33rem, calc(100svh - 5rem - var(--promo) - var(--strip)), 64rem);
+    --stage: clamp(33rem, calc(100svh - 5rem - var(--promo) - var(--strip)), 64rem);
     padding: 0;
   }
 
@@ -2760,10 +2779,6 @@ html.world-open {
   .buy p {
     text-align: left;
   }
-
-  .sound-toggle.is-over {
-    visibility: hidden;
-  }
 }
 
 /* Upright or narrow: the picker swipes sideways */
@@ -2775,7 +2790,6 @@ html.world-open {
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    padding-bottom: 4.5rem; /* the floating buttons rest here, clear of the tiles */
   }
 
   .line {
@@ -3720,6 +3734,11 @@ html:has(.mode-dialog[open]) {
     opacity 0.5s var(--ease);
 }
 
+/* Faded out where the title and the note cross it, so they stay black on white */
+.choice-clean img {
+  mask: linear-gradient(transparent 12%, #000 30%, #000 72%, transparent 90%);
+}
+
 .choice-manga img {
   filter: grayscale(1) contrast(1.4);
   opacity: 0.4;
@@ -3775,7 +3794,7 @@ html:has(.mode-dialog[open]) {
   right: 5%;
   z-index: -1;
   color: transparent;
-  font: 400 clamp(4rem, 11vw, 10rem) / 1 var(--sfx);
+  font: 400 clamp(2.5rem, min(11vw, (77svh - 11cqi - 6.5rem) / 3.1), 10rem) / 1 var(--sfx); /* three letters, ending above MANGA */
   font-style: normal;
   -webkit-text-stroke: 2px #c8102e;
   writing-mode: vertical-rl;
@@ -3915,11 +3934,23 @@ html:has(.mode-dialog[open]) {
   color: var(--cream);
   box-shadow: 0 12px 32px rgb(29 20 20 / 0.28);
   cursor: pointer;
-  transition: translate 0.3s var(--ease);
+  transition:
+    translate 0.3s var(--ease),
+    opacity 0.3s var(--ease),
+    visibility 0.3s;
 }
 
 .sound-toggle[hidden] {
   display: none;
+}
+
+/* Small screens: it would cover the words, so main.js hides it on the way down the page and over the flavour tiles */
+@media (max-aspect-ratio: 1/1), (max-width: 48rem), (max-height: 32rem) {
+  .sound-toggle:is(.is-aside, .is-over) {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 1rem;
+  }
 }
 
 /* The hero's slide bars start clear of it */
@@ -4173,6 +4204,7 @@ body:has(.sound-toggle:not([hidden])) .hero-controls {
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
+  max-height: 18dvh; /* so the first question fits under it */
   margin-bottom: 0.45rem;
   object-fit: cover;
   border-radius: 16px;
@@ -4320,7 +4352,7 @@ body:has(.sound-toggle:not([hidden])) .hero-controls {
   border-radius: 16px;
   background: var(--coal);
   color: var(--cream);
-  font: 900 0.95rem / 1.05 var(--display);
+  font: 900 0.9rem / 1.05 var(--display);
   font-stretch: 125%;
   text-align: start;
   text-transform: uppercase;
@@ -4455,6 +4487,29 @@ body:has(.sound-toggle:not([hidden])) .hero-controls {
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Phones held sideways: low choices, so the question above them and the message box below fit too */
+@media (max-height: 32rem) {
+  .chat:is(:popover-open, .is-open) {
+    top: 0.5rem;
+    bottom: 0.5rem;
+    height: auto;
+  }
+
+  .tile {
+    grid-auto-flow: column;
+    align-content: center;
+    align-items: center;
+    justify-content: start;
+    gap: 0.45rem;
+    height: 3.5rem;
+    padding: 0.3rem 0.6rem;
+  }
+
+  .mark {
+    width: 1.7rem;
+  }
 }
 
 /* Phones: the launcher is just the stamp, and the chat is a sheet from the bottom edge */
