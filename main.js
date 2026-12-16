@@ -695,8 +695,8 @@ new IntersectionObserver(([e], io) => {
   io.disconnect();
   paint(flavours[pickedFlavour()]);
 }, { rootMargin: '150% 0px' }).observe(clash);
-// Small screens (styles.css): the music switch makes way while the tiles' names are under it, and for the
-// words on the way down the page; scrolling up brings it back
+// Small screens (styles.css): the music switch makes way while the flavours are under it, and for the words
+// on the way down the page; scrolling up brings it back
 let lastY = scrollY;
 addEventListener('scroll', () => {
   if (Math.abs(scrollY - lastY) < 8) return;
@@ -704,7 +704,7 @@ addEventListener('scroll', () => {
   lastY = scrollY;
 }, { passive: true });
 new IntersectionObserver(([e]) => soundToggle.classList.toggle('is-over', e.isIntersecting), { rootMargin: '-85% 0px 0px' })
-  .observe(clash.querySelector('.picker'));
+  .observe(clash);
 
 // ---------- Manga power-up hero: --power climbs 0 → 1 while the pinned hero scrolls ----------
 const hero = document.querySelector('.hero');

@@ -639,10 +639,10 @@ try:
     # The music switch makes way for the tiles' names, and only for them
     if js("return Boolean(document.querySelector('.music'))"):
         switch = driver.find_element(By.CSS_SELECTOR, ".sound-toggle")  # the page has reloaded since the last one
-        for block, shown in (("end", False), ("start", True)):
-            js("document.querySelector(arguments[1]).scrollIntoView({block: arguments[0], behavior: 'instant'})", block, ".picker" if block == "end" else "#lab")
+        for sel, block, shown in ((".picker", "end", False), ("#lab", "start", False), (".hero", "start", True)):  # the last two are jumps up
+            js("document.querySelector(arguments[1]).scrollIntoView({block: arguments[0], behavior: 'instant'})", block, sel)
             time.sleep(0.5)
-            assert switch.is_displayed() == shown, f"the music switch should be {'back' if shown else 'out of the way'} with the {'title' if shown else 'tiles'} in view"
+            assert switch.is_displayed() == shown, f"the music switch should be {'back' if shown else 'out of the way'} with {sel} in view"
         for y, shown in (("document.querySelector('#story').getBoundingClientRect().top + scrollY", False), ("scrollY - 200", True)):
             jump(js(f"return {y}"))
             time.sleep(0.3)
@@ -689,6 +689,9 @@ try:
         time.sleep(0.3)
         cut = js("return document.querySelector('.mode-switch').getBoundingClientRect().right - document.documentElement.clientWidth")
         assert cut <= 0, f"header cut off by {cut}px at {w}px wide"
+
+    flashes = js("return [...document.querySelectorAll('a, button, label, input')].filter((e) => getComputedStyle(e).webkitTapHighlightColor !== 'rgba(0, 0, 0, 0)').length")
+    assert not flashes, f"{flashes} links and buttons flash the phone's blue box when tapped"
 
     # Tablets: portrait ones get the phones' bar; from 901px the whole bar fits on one line in both modes
     for m in ("clean", "manga"):

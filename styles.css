@@ -113,6 +113,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(5rem + var(--promo)); /* clears the fixed nav */
   scrollbar-color: var(--accent) var(--bg);
+  -webkit-tap-highlight-color: transparent; /* phones flash a blue box over whatever is tapped */
 }
 
 /* Touch screens scroll without Lenis (main.js), so a sideways drag, like spinning the orbit, could be
@@ -3944,7 +3945,7 @@ html:has(.mode-dialog[open]) {
   display: none;
 }
 
-/* Small screens: it would cover the words, so main.js hides it on the way down the page and over the flavour tiles */
+/* Small screens: it would cover the words, so main.js hides it on the way down the page and over the flavours */
 @media (max-aspect-ratio: 1/1), (max-width: 48rem), (max-height: 32rem) {
   .sound-toggle:is(.is-aside, .is-over) {
     visibility: hidden;
